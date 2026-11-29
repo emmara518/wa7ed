@@ -1,0 +1,183 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    /* Brand Color System */
+    --brand-green: #004531;
+    --brand-green-deep: #002D20;
+    --brand-green-mid: #00543B;
+    --brand-orange: #FF5A00;
+    --brand-orange-hot: #FF7A1A;
+    --brand-orange-dark: #D94800;
+    --brand-cream: #FFF4E5;
+    --brand-paper: #FFFDF9;
+    --brand-ink: #0A261B;
+    --brand-muted: #526A5F;
+
+    /* Arabic Typography System */
+    --font-display: 'Alexandria', 'Cairo', sans-serif;
+    --font-sans: 'Cairo', 'IBM Plex Sans Arabic', sans-serif;
+    --font-supporting: 'IBM Plex Sans Arabic', 'Cairo', sans-serif;
+
+    /* 8-Point Spacing Scale (with 4px micro step) */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-10: 40px;
+    --space-12: 48px;
+    --space-16: 64px;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--brand-green);
+    color: var(--brand-cream);
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Typographic Hierarchy Utilities */
+.type-hero {
+  font-family: var(--font-display);
+  font-size: clamp(2.15rem, 6.8vw, 3.25rem);
+  line-height: 1.08;
+  font-weight: 900;
+}
+
+.type-h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 4.2vw, 2.25rem);
+  line-height: 1.15;
+  font-weight: 800;
+}
+
+.type-h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 3vw, 1.75rem);
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.type-section {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+  line-height: 1.25;
+  font-weight: 800;
+}
+
+.type-product-title {
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 1.7vw, 1.125rem);
+  line-height: 1.35;
+  font-weight: 700;
+}
+
+.type-body {
+  font-family: var(--font-supporting);
+  font-size: clamp(0.875rem, 1.4vw, 0.975rem);
+  line-height: 1.65;
+  font-weight: 500;
+}
+
+.type-caption {
+  font-family: var(--font-sans);
+  font-size: clamp(0.75rem, 1.2vw, 0.8125rem);
+  line-height: 1.45;
+  font-weight: 600;
+}
+
+.type-price {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+
+/* Brand Architectural Card Silhouettes (Diagonal Street-Food Leaf / Chamfer) */
+.editorial-petal {
+  border-radius: 20px 6px 20px 6px;
+}
+
+.editorial-card-frame {
+  border-radius: 16px 4px 16px 4px;
+}
+
+/* Controlled Brand Checkerboard Patterns */
+.checker-tape {
+  background-color: #FFF4E5;
+  background-image:
+    linear-gradient(45deg, #FF5A00 25%, transparent 25%),
+    linear-gradient(-45deg, #FF5A00 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #FF5A00 75%),
+    linear-gradient(-45deg, transparent 75%, #FF5A00 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.checker-hero-orange {
+  background-color: #002D20;
+  background-image:
+    linear-gradient(45deg, #FF5A00 25%, transparent 25%),
+    linear-gradient(-45deg, #FF5A00 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #FF5A00 75%),
+    linear-gradient(-45deg, transparent 75%, #FF5A00 75%);
+  background-size: 36px 36px;
+  background-position: 0 0, 0 18px, 18px -18px, -18px 0;
+}
+
+.checker-hero-cream {
+  background-color: #FFF4E5;
+  background-image:
+    linear-gradient(45deg, #FF5A00 25%, transparent 25%),
+    linear-gradient(-45deg, #FF5A00 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #FF5A00 75%),
+    linear-gradient(-45deg, transparent 75%, #FF5A00 75%);
+  background-size: 34px 34px;
+  background-position: 0 0, 0 17px, 17px -17px, -17px 0;
+}
+
+/* Subtle Deep Forest Green Surface */
+.bg-brand-green {
+  background-color: #004531;
+  background-image: radial-gradient(
+    ellipse 85% 60% at 50% 0%,
+    rgba(0, 84, 59, 0.45) 0%,
+    rgba(0, 45, 32, 0.35) 100%
+  );
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
