@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { CheckCircle2 } from 'lucide-react';
 import { BottomNav } from './components/BottomNav';
@@ -16,6 +16,7 @@ import { ProductListingScreen } from './components/ProductListingScreen';
 import { RestaurantInfoModal } from './components/RestaurantInfoModal';
 import { MOTION_EASE } from './design/motion';
 import { ScrollTrigger } from './design/gsap';
+import { MenuDataProvider } from './menu/MenuDataContext';
 import {
   AddonItem,
   CartItem,
@@ -27,7 +28,13 @@ import {
 
 const CART_STORAGE_KEY = 'wa7ed_shawerma_cart_v1';
 
+const AdminApp = lazy(() => import('./admin/AdminApp'));
+
+const isAdminLocation = () =>
+  typeof window !== 'undefined' && window.location.hash.startsWith('#/admin');
+
 export default function App() {
+  const [isAdminRoute, setIsAdminRoute] = useState<boolean>(isAdminLocation);
   const [activeScreen, setActiveScreen] = useState<ScreenId>('home');
   const [selectedCategory, setSelectedCategory] = useState<CategoryId>('shawarma');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -53,12 +60,26 @@ export default function App() {
   }, [cart]);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // Use an instant reset on screen changes. A smooth scroll leaves the new
+    // screen briefly rendered at the previous page's scroll offset.
+    window.scrollTo({ top: 0, behavior: 'instant' });
     const refreshId = setTimeout(() => {
       ScrollTrigger.refresh();
     }, 220);
     return () => clearTimeout(refreshId);
   }, [activeScreen, selectedCategory]);
+
+  useEffect(() => {
+    const handleHashChange = () => setIsAdminRoute(isAdminLocation());
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  useEffect(() => {
+    document.title = isAdminRoute
+      ? 'لوحة التحكم | WA7ED SHAWERMA'
+      : 'WA7ED SHAWERMA | واحد شاورما - المنيو الإلكتروني';
+  }, [isAdminRoute]);
 
   const totalCartCount = useMemo(
     () => cart.reduce((sum, item) => sum + item.quantity, 0),
@@ -141,9 +162,29 @@ export default function App() {
   };
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MenuDataProvider>
+      {isAdminRoute ? (
+        <Suspense
+          fallback={
+            <div
+              dir="rtl"
+              className="min-h-screen bg-[#003F2D] text-[#FFF4E5] flex items-center justify-center px-6"
+            >
+              <div className="text-center">
+                <div className="w-10 h-10 border-2 border-[#FF5A00]/30 border-t-[#FF5A00] rounded-full animate-spin mx-auto mb-3" />
+                <p className="font-display font-bold text-sm">
+                  جارٍ تحميل لوحة التحكم…
+                </p>
+              </div>
+            </div>
+          }
+        >
+          <AdminApp />
+        </Suspense>
+      ) : (
+      <MotionConfig reducedMotion="user">
       <div dir="rtl" className="min-h-screen bg-[#003F2D] text-[#FFF4E5]">
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="popLayout">
           <motion.div
             key={activeScreen === 'products' ? `products-${selectedCategory}` : activeScreen}
             initial={{ opacity: 0, y: 6 }}
@@ -155,7 +196,6 @@ export default function App() {
               <HomeScreen
                 onBrowseMenu={() => setActiveScreen('categories')}
                 onSelectCategory={handleSelectCategory}
-                onOpenProductDetail={(item) => setDetailItem(item)}
                 onQuickAdd={quickAdd}
                 onOpenCart={() => setActiveScreen('cart')}
                 onOpenOffers={() => setActiveScreen('offers')}
@@ -215,6 +255,8 @@ export default function App() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 16 }}
             transition={{ duration: 0.18 }}
+            role="status"
+            aria-live="polite"
             className="fixed bottom-20 inset-x-4 z-40 max-w-md mx-auto rounded-2xl bg-[#00281C] border border-[#FF5A00] text-[#FFF4E5] px-4 py-3 shadow-2xl flex items-center justify-between gap-3"
           >
             <div className="flex items-center gap-2 min-w-0">
@@ -229,7 +271,7 @@ export default function App() {
                 setToastMessage(null);
                 setActiveScreen('cart');
               }}
-              className="px-3.5 py-1.5 rounded-xl bg-[#FF5A00] text-white text-xs font-display font-bold whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-xl bg-[#D04200] hover:bg-[#B83A00] text-white text-xs font-display font-bold whitespace-nowrap shrink-0 cursor-pointer"
             >
               عرض السلة
             </button>
@@ -254,6 +296,8 @@ export default function App() {
         cartCount={totalCartCount}
       />
       </div>
-    </MotionConfig>
+      </MotionConfig>
+      )}
+    </MenuDataProvider>
   );
 }

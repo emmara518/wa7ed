@@ -30,7 +30,7 @@ export const PriceDisplay: React.FC<PriceDisplayProps> = ({
       ? 'text-[#FFF4E5]'
       : tone === 'dark'
       ? 'text-[#003F2D]'
-      : 'text-[#FF5A00]';
+      : 'text-[#B84100]';
 
   const labelTone = tone === 'light' ? 'text-[#FFF4E5]/70' : 'text-[#526A5F]';
 

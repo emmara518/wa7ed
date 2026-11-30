@@ -11,7 +11,7 @@ interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> 
 
 const VARIANT_CLASSES = {
   dark: 'bg-[#00281C]/75 hover:bg-[#004D37] text-[#FFF4E5]',
-  orange: 'bg-[#FF5A00] hover:bg-[#D94800] text-white shadow-sm',
+  orange: 'bg-[#D04200] hover:bg-[#B83A00] text-white shadow-sm',
   light: 'bg-[#FFFDF9] hover:bg-[#FFF4E5] text-[#003F2D] border border-[#003F2D]/12',
   ghost: 'bg-transparent hover:bg-[#003F2D]/8 text-[#526A5F] hover:text-[#0A261B]',
 };

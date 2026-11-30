@@ -36,7 +36,7 @@ export const OptionSelector: React.FC<OptionSelectorProps> = ({
 
   const activeStyle =
     tone === 'orange'
-      ? 'bg-[#FF5A00] text-white border-[#FF5A00] shadow-[0_6px_16px_rgba(255,90,0,0.28)]'
+      ? 'bg-[#D04200] text-white border-[#D04200] shadow-[0_6px_16px_rgba(208,66,0,0.28)]'
       : 'bg-[#003F2D] text-[#FFF4E5] border-[#003F2D]';
 
   return (
@@ -69,7 +69,7 @@ export const OptionSelector: React.FC<OptionSelectorProps> = ({
                     ? tone === 'orange'
                       ? 'text-white'
                       : 'text-[#FF7A1A]'
-                    : 'text-[#FF5A00]'
+                    : 'text-[#B84100]'
                 }`}
               >
                 {opt.pricePrefix ?? ''}

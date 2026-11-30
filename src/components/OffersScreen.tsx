@@ -1,17 +1,19 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, CalendarClock, CheckCircle2, X } from 'lucide-react';
-import { MENU_ITEMS, OFFICIAL_OFFERS } from '../data/menuData';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowRight, CalendarClock, CheckCircle2, Tag, X } from 'lucide-react';
+import { useMenuData } from '../menu/MenuDataContext';
 import { gsap, MOTION_MEDIA_QUERY } from '../design/gsap';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import { MenuItem, OfferDeal } from '../types/menu';
 import {
   Badge,
-  FeaturedProductCard,
+  EmptyState,
   IconButton,
+  LogoAccent,
   OfferCard,
+  PaintStroke,
   PriceDisplay,
   PrimaryButton,
   ProductImage,
-  SectionHeader,
 } from './ui';
 
 interface OffersScreenProps {
@@ -27,9 +29,11 @@ export const OffersScreen: React.FC<OffersScreenProps> = ({
 }) => {
   const [activeOffer, setActiveOffer] = useState<OfferDeal | null>(null);
   const mainRef = useRef<HTMLDivElement | null>(null);
+  const { offers: menuOffers, items: menuItems } = useMenuData();
+  const offerDialogRef = useDialogA11y(activeOffer !== null, () => setActiveOffer(null));
 
   const getLinkedItem = (offer: OfferDeal): MenuItem | undefined =>
-    MENU_ITEMS.find((m) => m.id === offer.linkedMenuItemId);
+    menuItems.find((m) => m.id === offer.linkedMenuItemId);
 
   const handleAddOffer = (offer: OfferDeal) => {
     const item = getLinkedItem(offer);
@@ -46,13 +50,27 @@ export const OffersScreen: React.FC<OffersScreenProps> = ({
     }
   };
 
-  const heroBundle =
-    OFFICIAL_OFFERS.find((o) => o.id === 'offer-habayeb') || OFFICIAL_OFFERS[0];
-  const standardBoxes = OFFICIAL_OFFERS.filter(
-    (o) => o.id !== heroBundle.id && !o.id.startsWith('offer-torta-')
-  );
-  const allTortas = MENU_ITEMS.filter((m) => m.id.startsWith('meal-torta-'));
+  const displayOffers = useMemo(() => {
+    const linkedIds = new Set(menuOffers.map((offer) => offer.linkedMenuItemId));
+    const tortaOffers: OfferDeal[] = menuItems
+      .filter(
+        (item) =>
+          item.id.startsWith('meal-torta-') && !linkedIds.has(item.id)
+      )
+      .map((item) => ({
+        id: `torta-card-${item.id}`,
+        title: item.name,
+        subtitle: item.description ?? 'تورتة شاورما عربي عائلي',
+        price: item.variants[0]?.price ?? 0,
+        contents: item.variants[0] ? [item.variants[0].label] : [],
+        badge: 'تورتة عائلية',
+        validityNote: 'متاح حسب المنيو الرسمي (بدون تاريخ انتهاء محدد)',
+        image: item.image ?? '',
+        linkedMenuItemId: item.id,
+      }));
 
+    return [...menuOffers, ...tortaOffers];
+  }, [menuOffers, menuItems]);
   useEffect(() => {
     const container = mainRef.current;
     if (!container) return;
@@ -61,18 +79,6 @@ export const OffersScreen: React.FC<OffersScreenProps> = ({
 
     mm.add(MOTION_MEDIA_QUERY, () => {
       const ctx = gsap.context(() => {
-        gsap.fromTo(
-          '.offers-hero-mask',
-          { clipPath: 'inset(10% 0% 10% 0% round 20px)', opacity: 0.4 },
-          {
-            clipPath: 'inset(0% 0% 0% 0% round 20px)',
-            opacity: 1,
-            duration: 0.65,
-            ease: 'power3.out',
-            clearProps: 'clipPath,opacity',
-          }
-        );
-
         gsap.from('.offers-box-item', {
           y: 22,
           opacity: 0,
@@ -109,45 +115,73 @@ export const OffersScreen: React.FC<OffersScreenProps> = ({
             <span>الرئيسية</span>
           </IconButton>
 
-          <div
-            aria-hidden="true"
-            className="w-14 h-4 checker-tape rounded-sm opacity-95"
-          />
+          <LogoAccent className="h-7 w-auto" />
         </div>
 
-        <div className="mt-4">
-          <p className="type-caption text-[#FF7A1A]">
-            بوكسات التوفير والتورتات العائلية · المنيو الرسمي
-          </p>
-          <h1 className="type-h1 text-white mt-0.5">العروض والبوكسات</h1>
+        <div className="mt-4 flex items-end justify-between gap-4">
+          <div className="min-w-0">
+            <p className="type-caption text-[#FF7A1A]">
+              بوكسات التوفير والتورتات العائلية · المنيو الرسمي
+            </p>
+            <h1 className="relative inline-block -rotate-1 px-4 py-1 sm:px-5 sm:py-1.5 mt-1">
+              <PaintStroke
+                fill="#D04200"
+                className="absolute inset-0 w-full h-full drop-shadow-[0_6px_12px_rgba(0,0,0,0.35)]"
+              />
+              <span className="relative z-10 font-hero text-[#FFF4E5] text-[clamp(2rem,5.8vw,3.2rem)] leading-[1.05]">
+                العروض والبوكسات
+              </span>
+            </h1>
+          </div>
+
+          <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#FFF4E5]/20 bg-[#002D20]/60 px-3 py-1.5 text-[11px] font-bold text-[#FFB020] shrink-0">
+            {displayOffers.length} عروض متاحة
+          </span>
         </div>
       </header>
 
       <main className="flex-1 bg-[#FFF4E5] text-[#0A261B] rounded-t-3xl px-4 pt-6 pb-12">
-        <div ref={mainRef} className="max-w-6xl mx-auto space-y-8">
-          {/* 1. Hero Campaign Feature Bundle with Mask Reveal */}
-          <section aria-label="العرض الرئيسي" className="offers-hero-mask">
-            <OfferCard
-              offer={heroBundle}
-              variant="hero"
-              onAdd={handleAddOffer}
-              onViewDetails={setActiveOffer}
-            />
-          </section>
+        <div ref={mainRef} className="max-w-6xl mx-auto">
+          <div className="flex items-end justify-between gap-4 mb-5">
+            <div className="min-w-0">
+              <p className="type-caption text-[#B84100]">
+                اختيارات العائلة والتوفير
+              </p>
+              <h2 className="font-hero text-[#003F2D] text-[clamp(1.6rem,4.4vw,2.5rem)] leading-[1.1]">
+                كل العروض
+              </h2>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 200 16"
+                className="w-36 sm:w-44 h-3.5 mt-0.5 text-[#D04200]"
+                fill="none"
+              >
+                <path
+                  d="M4 9.5C56 2.5 138 1.5 196 6.5"
+                  stroke="currentColor"
+                  strokeWidth="4.2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </div>
 
-          {/* 2. Combo Boxes Grid with GSAP ScrollTrigger Stagger */}
-          <section aria-label="بوكسات التوفير" className="offers-box-grid">
-            <SectionHeader
-              eyebrow="متاحة يومياً حسب المنيو الرسمي"
-              title="بوكسات التوفير"
-              tone="light"
-              accentUnderline
-              className="mb-4"
-            />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFFDF9] border border-[#003F2D]/10 px-3 py-1.5 text-[11px] font-bold text-[#B84100] shrink-0">
+              {displayOffers.length} عروض
+            </span>
+          </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {standardBoxes.map((offer) => (
-                <div key={offer.id} className="offers-box-item">
+          {displayOffers.length === 0 ? (
+            <EmptyState
+              icon={<Tag className="w-6 h-6" />}
+              title="لا توجد عروض متاحة حالياً"
+              description="تابع المنيو لاختيار وجبتك، أو حدّث الصفحة بعد قليل لمشاهدة العروض الجديدة."
+              primaryActionLabel="العودة للرئيسية"
+              onPrimaryAction={onBackHome}
+            />
+          ) : (
+            <div className="offers-box-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+              {displayOffers.map((offer) => (
+                <div key={offer.id} className="offers-box-item h-full">
                   <OfferCard
                     offer={offer}
                     variant="standard"
@@ -158,31 +192,7 @@ export const OffersScreen: React.FC<OffersScreenProps> = ({
                 </div>
               ))}
             </div>
-          </section>
-
-          {/* 3. Family Torta Horizontal Showcase */}
-          <section aria-label="تورتات الشاورما العائلية">
-            <SectionHeader
-              eyebrow="24 · 36 · 48 · 60 قطعة"
-              title="تورتات الشاورما العربي العائلية"
-              tone="light"
-              className="mb-4"
-            />
-
-            <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2 -mx-4 px-4">
-              {allTortas.map((torta) => (
-                <FeaturedProductCard
-                  key={torta.id}
-                  item={torta}
-                  badgeText={torta.variants[0].label}
-                  surface="green"
-                  onOpenDetail={onOpenProductDetail}
-                  onQuickAdd={onQuickAddItem}
-                  className="snap-start shrink-0 w-[235px] sm:w-[255px]"
-                />
-              ))}
-            </div>
-          </section>
+          )}
         </div>
       </main>
 
@@ -190,11 +200,17 @@ export const OffersScreen: React.FC<OffersScreenProps> = ({
       {activeOffer && (
         <div
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="offer-modal-title"
+          onClick={() => setActiveOffer(null)}
         >
-          <div className="w-full max-w-lg bg-[#FFF4E5] text-[#0A261B] rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl">
+          <div
+            ref={offerDialogRef}
+            tabIndex={-1}
+            onClick={(event) => event.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="offer-modal-title"
+            className="w-full max-w-lg max-h-[92dvh] overflow-y-auto overscroll-contain bg-[#FFF4E5] text-[#0A261B] rounded-t-3xl sm:rounded-3xl shadow-2xl focus:outline-none"
+          >
             <div className="relative bg-[#003F2D]">
               <IconButton
                 variant="dark"
@@ -232,7 +248,7 @@ export const OffersScreen: React.FC<OffersScreenProps> = ({
                 <ul className="space-y-2">
                   {activeOffer.contents.map((line, i) => (
                     <li key={i} className="flex items-center gap-2 text-sm font-semibold">
-                      <CheckCircle2 className="w-4 h-4 text-[#FF5A00] shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[#B84100] shrink-0" />
                       <span>{line}</span>
                     </li>
                   ))}

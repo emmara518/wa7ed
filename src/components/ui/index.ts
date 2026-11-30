@@ -1,5 +1,6 @@
 export { PrimaryButton } from './PrimaryButton';
 export { SecondaryButton } from './SecondaryButton';
+export { ConfirmDialog } from './ConfirmDialog';
 export { IconButton } from './IconButton';
 export { Badge } from './Badge';
 export { CartIndicator } from './CartIndicator';
@@ -15,3 +16,6 @@ export { FeaturedProductCard } from './FeaturedProductCard';
 export { OfferCard } from './OfferCard';
 export { EmptyState } from './EmptyState';
 export { BottomNavigation } from './BottomNavigation';
+export { PaintStroke } from './PaintStroke';
+export { CarouselDots } from './CarouselDots';
+export { LogoAccent } from './LogoAccent';

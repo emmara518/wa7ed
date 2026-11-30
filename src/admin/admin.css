@@ -1,0 +1,20 @@
+/*
+ * Admin focus treatments. The shared PrimaryButton uses a cream focus ring
+ * (tuned for the dark customer menu), so the dashboard adds an explicit
+ * outline that stays visible on cream surfaces and inside modals.
+ */
+.admin-shell button:focus-visible,
+.admin-shell a[href]:focus-visible,
+.admin-login-shell button:focus-visible,
+.admin-login-shell a[href]:focus-visible {
+  outline: 2px solid #d04200 !important;
+  outline-offset: 2px !important;
+}
+
+.admin-header button:focus-visible,
+.admin-header a[href]:focus-visible,
+.admin-sidebar button:focus-visible,
+.admin-sidebar a[href]:focus-visible,
+.admin-login-shell .admin-login-back:focus-visible {
+  outline-color: #fff4e5 !important;
+}

@@ -1,0 +1,13 @@
+# Local-only files that do not need to be uploaded to Vercel.
+_audit/
+/data/
+docs/design/
+docs/screenshots/
+dist/
+server/
+scripts/
+supabase/
+.env
+.env.*
+!.env.example
+*.log

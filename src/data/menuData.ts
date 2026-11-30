@@ -1,11 +1,11 @@
-import { AddonItem, CategoryInfo, MenuItem, OfferDeal } from '../types/menu';
+import { AddonItem, BrandInfo, CategoryInfo, MenuItem, OfferDeal } from '../types/menu';
 import {
   CATEGORY_HERO_IMAGES,
   getProductVisualPhoto,
   STUDIO_PHOTOS,
 } from './imageRegistry';
 
-export const BRAND_INFO = {
+export const BRAND_INFO: BrandInfo = {
   nameEn: 'WA7ED SHAWERMA',
   nameAr: 'واحد شاورما',
   taglineAr: 'الطعم الأصلي للشاورما',

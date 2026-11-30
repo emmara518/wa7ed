@@ -21,7 +21,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   className = '',
 }) => {
   const titleColor = tone === 'dark' ? 'text-[#FFF4E5]' : 'text-[#003F2D]';
-  const eyebrowColor = tone === 'dark' ? 'text-[#FF7A1A]' : 'text-[#FF5A00]';
+  const eyebrowColor = tone === 'dark' ? 'text-[#FF7A1A]' : 'text-[#B84100]';
 
   return (
     <div className={`flex items-end justify-between gap-4 ${className}`}>
@@ -59,7 +59,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
         <button
           type="button"
           onClick={onAction}
-          className="inline-flex items-center gap-1.5 min-h-[36px] text-xs sm:text-sm font-bold text-[#FF5A00] hover:text-[#D94800] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center gap-1.5 min-h-[36px] text-xs sm:text-sm font-bold text-[#B84100] hover:text-[#8F3200] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           <span>{actionLabel}</span>
           <ArrowLeft className="w-4 h-4" />

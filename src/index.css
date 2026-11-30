@@ -9,6 +9,10 @@
     --brand-orange: #FF5A00;
     --brand-orange-hot: #FF7A1A;
     --brand-orange-dark: #D94800;
+    /* Accessible action/ink pairs (white text on action, action-ink on cream) */
+    --brand-orange-action: #D04200;
+    --brand-orange-action-hover: #B83A00;
+    --brand-orange-ink: #B84100;
     --brand-cream: #FFF4E5;
     --brand-paper: #FFFDF9;
     --brand-ink: #0A261B;
@@ -16,6 +20,7 @@
 
     /* Arabic Typography System */
     --font-display: 'Alexandria', 'Cairo', sans-serif;
+    --font-hero: 'Baloo Bhaijaan 2', 'Alexandria', 'Cairo', sans-serif;
     --font-sans: 'Cairo', 'IBM Plex Sans Arabic', sans-serif;
     --font-supporting: 'IBM Plex Sans Arabic', 'Cairo', sans-serif;
 
@@ -45,6 +50,10 @@
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
+  }
+
+  .font-hero {
+    font-family: var(--font-hero);
   }
 }
 
@@ -172,6 +181,20 @@
 
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.bottom-nav-safe {
+  bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 640px) {
+  .bottom-nav-safe {
+    bottom: 1rem;
+  }
+}
+
+.pb-safe-lg {
+  padding-bottom: calc(0.875rem + env(safe-area-inset-bottom, 0px));
 }
 
 @media (prefers-reduced-motion: reduce) {

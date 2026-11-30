@@ -4,6 +4,7 @@ import { CheckCircle2, Eye, Plus } from 'lucide-react';
 import { cardInteractiveMotion } from '../../design/motion';
 import { OfferDeal } from '../../types/menu';
 import { Badge } from './Badge';
+import { LogoAccent } from './LogoAccent';
 import { PriceDisplay } from './PriceDisplay';
 import { PrimaryButton } from './PrimaryButton';
 import { ProductImage } from './ProductImage';
@@ -29,22 +30,19 @@ export const OfferCard: React.FC<OfferCardProps> = ({
   if (variant === 'hero') {
     return (
       <article
-        className={`relative editorial-petal overflow-hidden bg-[#003F2D] text-[#FFF4E5] shadow-[0_14px_32px_rgba(0,40,28,0.24)] grid grid-cols-1 lg:grid-cols-12 items-stretch ${className}`}
+        className={`relative rounded-3xl overflow-hidden bg-[#003F2D] text-[#FFF4E5] shadow-[0_14px_32px_rgba(0,40,28,0.24)] grid grid-cols-1 lg:grid-cols-12 items-stretch ${className}`}
       >
         <div className="lg:col-span-6 relative min-h-[220px] sm:min-h-[280px]">
           <ProductImage
             src={offer.image}
-            alt={offer.title}
+            alt=""
             scrim="subtle"
             className="w-full h-full min-h-[220px]"
           />
           <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
             <Badge variant="orange">{offer.badge}</Badge>
           </div>
-          <div
-            aria-hidden="true"
-            className="absolute bottom-3 left-3 z-10 w-14 h-4 checker-tape rounded-sm opacity-95"
-          />
+          <LogoAccent className="absolute bottom-3 left-3 z-10 h-6 w-auto" />
         </div>
 
         <div className="lg:col-span-6 p-5 sm:p-8 flex flex-col justify-between">
@@ -59,17 +57,17 @@ export const OfferCard: React.FC<OfferCardProps> = ({
             <ul className="mt-4 pt-4 border-t border-[#FFF4E5]/14 space-y-2">
               {offer.contents.map((line, i) => (
                 <li key={i} className="flex items-center gap-2 text-sm font-semibold">
-                  <CheckCircle2 className="w-4 h-4 text-[#FF5A00] shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-[#FF7A1A] shrink-0" />
                   <span>{line}</span>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-6 grid grid-cols-1 sm:flex sm:flex-wrap sm:items-center gap-3">
             <PrimaryButton
               onClick={() => onAdd(offer)}
-              className="flex-1 min-w-[180px]"
+              className="w-full sm:flex-1 sm:min-w-[180px]"
             >
               <Plus className="w-4 h-4" />
               <span>أضف البوكس للطلب</span>
@@ -77,6 +75,7 @@ export const OfferCard: React.FC<OfferCardProps> = ({
             <SecondaryButton
               variant="outline-light"
               onClick={() => onViewDetails(offer)}
+              className="w-full sm:w-auto"
             >
               <Eye className="w-4 h-4" />
               <span>التفاصيل</span>
@@ -91,13 +90,13 @@ export const OfferCard: React.FC<OfferCardProps> = ({
   return (
     <motion.article
       {...cardInteractiveMotion}
-      className={`group editorial-petal overflow-hidden bg-[#FFFDF9] text-[#0A261B] shadow-[0_6px_18px_rgba(0,40,28,0.08)] flex flex-col justify-between border-t-4 border-[#FF5A00] ${className}`}
+      className={`group rounded-3xl overflow-hidden bg-[#FFFDF9] text-[#0A261B] shadow-[0_6px_18px_rgba(0,40,28,0.08)] flex flex-col justify-between border-t-4 border-[#FF5A00] ${className}`}
     >
       <div>
-        <div className="relative h-44 w-full overflow-hidden">
+        <div className="relative aspect-[16/10] w-full overflow-hidden">
           <ProductImage
             src={offer.image}
-            alt={offer.title}
+            alt=""
             scrim="bottom"
             className="w-full h-full"
           />

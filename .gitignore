@@ -1,3 +1,12 @@
+# Local menu overrides written by the API (menu-state.json + temp files).
+/data/
+# Leftover server temp files.
+*.tmp
+
+# Local design QA screenshots / tooling artifacts
+_audit/
+.playwright-mcp/
+
 node_modules/
 build/
 dist/
@@ -6,3 +15,8 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Vercel CLI link + local deployment screenshots
+.vercel/
+docs/screenshots/
+.vercel

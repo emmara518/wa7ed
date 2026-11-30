@@ -55,7 +55,7 @@ export const FeaturedProductCard: React.FC<FeaturedProductCardProps> = ({
         <div className="relative h-36 sm:h-40 w-full overflow-hidden">
           <ProductImage
             src={item.image}
-            alt={item.name}
+            alt=""
             visualType={item.visualType}
             scrim="subtle"
             className="w-full h-full"
@@ -70,7 +70,7 @@ export const FeaturedProductCard: React.FC<FeaturedProductCardProps> = ({
         <div className="px-3.5 pt-3">
           <span
             className={`text-[11px] font-bold block ${
-              isDark ? 'text-[#FF7A1A]' : 'text-[#FF5A00]'
+              isDark ? 'text-[#FF7A1A]' : 'text-[#B84100]'
             }`}
           >
             {item.subCategory}
@@ -109,10 +109,10 @@ export const FeaturedProductCard: React.FC<FeaturedProductCardProps> = ({
           onClick={handleAction}
           disabled={!item.available}
           aria-label={`إضافة ${item.name}`}
-          className={`min-h-[36px] px-3 rounded-xl text-xs font-display font-bold inline-flex items-center gap-1 transition-colors cursor-pointer shrink-0 ${
+          className={`min-h-[40px] px-3 rounded-xl text-xs font-display font-bold inline-flex items-center gap-1 transition-colors cursor-pointer shrink-0 ${
             isDark
-              ? 'bg-[#FF5A00] hover:bg-[#FF7A1A] text-white'
-              : 'bg-[#003F2D] hover:bg-[#FF5A00] text-white'
+              ? 'bg-[#D04200] hover:bg-[#B83A00] text-white'
+              : 'bg-[#003F2D] hover:bg-[#D04200] text-white'
           }`}
         >
           <Plus className="w-3.5 h-3.5" strokeWidth={2.5} />

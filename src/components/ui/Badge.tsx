@@ -7,7 +7,7 @@ interface BadgeProps {
 }
 
 const BADGE_STYLES = {
-  orange: 'bg-[#FF5A00] text-white',
+  orange: 'bg-[#D04200] text-white',
   green: 'bg-[#003F2D] text-[#FFF4E5]',
   cream: 'bg-[#FFF4E5] text-[#003F2D]',
   muted: 'bg-[#003F2D]/8 text-[#526A5F]',

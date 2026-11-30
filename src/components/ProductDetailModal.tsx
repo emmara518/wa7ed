@@ -3,11 +3,13 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, ShoppingCart } from 'lucide-react';
 import { getProductDetailHeroImage } from '../data/imageRegistry';
 import { MENU_ADDONS } from '../data/menuData';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import { MOTION_EASE } from '../design/motion';
 import { AddonItem, MenuItem, PriceVariant } from '../types/menu';
 import {
   Badge,
   IconButton,
+  LogoAccent,
   OptionSelector,
   PriceDisplay,
   PrimaryButton,
@@ -37,6 +39,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   const [quantity, setQuantity] = useState<number>(1);
   const [notes, setNotes] = useState<string>('');
   const [showAddons, setShowAddons] = useState<boolean>(false);
+  const dialogRef = useDialogA11y(Boolean(item && selectedVariant), onClose);
 
   useEffect(() => {
     if (item) {
@@ -86,13 +89,17 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="product-detail-title"
+        onClick={onClose}
       >
         <motion.div
+          ref={dialogRef}
+          tabIndex={-1}
           initial={{ y: 28, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 20, opacity: 0 }}
           transition={{ duration: 0.24, ease: MOTION_EASE }}
-          className="relative w-full max-w-2xl max-h-[94vh] bg-[#FFF4E5] text-[#0A261B] sm:rounded-3xl rounded-t-3xl overflow-hidden flex flex-col shadow-2xl"
+          onClick={(event) => event.stopPropagation()}
+          className="relative w-full max-w-2xl max-h-[94dvh] bg-[#FFF4E5] text-[#0A261B] sm:rounded-3xl rounded-t-3xl overflow-hidden flex flex-col shadow-2xl focus:outline-none"
         >
           {/* Dominant Food Photography Stage */}
           <div className="relative shrink-0 bg-[#003F2D]">
@@ -107,10 +114,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 <span>رجوع</span>
               </IconButton>
 
-              <div
-                aria-hidden="true"
-                className="w-14 h-4 checker-tape rounded-sm opacity-95"
-              />
+              <LogoAccent className="h-7 w-auto" />
             </div>
 
             {!isSauceOnly && heroSrc ? (
@@ -128,10 +132,10 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
           </div>
 
           {/* Product Details Body */}
-          <div className="flex-1 overflow-y-auto px-4 sm:px-6 pt-5 pb-6 bg-[#FFF4E5] rounded-t-3xl -mt-5 relative z-20 space-y-5">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-6 pt-5 pb-6 bg-[#FFF4E5] rounded-t-3xl -mt-5 relative z-20 space-y-5">
             <div className="pb-4 border-b border-[#003F2D]/12">
               <div className="flex items-center gap-2">
-                <span className="type-caption text-[#FF5A00]">{item.subCategory}</span>
+                <span className="type-caption text-[#B84100]">{item.subCategory}</span>
                 {!item.available && <Badge variant="muted">غير متاح</Badge>}
               </div>
 
@@ -186,7 +190,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     إضافات وصوصات (اختياري)
                     {selectedAddons.length > 0 && ` · ${selectedAddons.length}`}
                   </span>
-                  <span className="text-xs font-bold text-[#FF5A00]">
+                  <span className="text-xs font-bold text-[#B84100]">
                     {showAddons ? 'إخفاء' : 'تخصيص'}
                   </span>
                 </button>
@@ -221,14 +225,15 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="ملاحظات إضافية (مثال: بدون مخلل، تومية زيادة...)"
-                className="w-full h-11 px-4 rounded-xl bg-[#FFFDF9] border border-[#003F2D]/12 text-xs sm:text-sm font-medium text-[#0A261B] placeholder:text-[#526A5F] focus:border-[#FF5A00] focus:outline-none"
+                className="w-full h-11 px-4 rounded-xl bg-[#FFFDF9] border border-[#003F2D]/12 text-base sm:text-sm font-medium text-[#0A261B] placeholder:text-[#526A5F] focus:border-[#D04200] focus:outline-none"
               />
             </div>
           </div>
 
           {/* Sticky Bottom Add-to-Cart Footer */}
-          <div className="shrink-0 px-4 sm:px-6 py-3.5 bg-[#FFFDF9] border-t border-[#003F2D]/10 flex items-center gap-3 pb-safe">
+          <div className="shrink-0 px-4 sm:px-6 py-3.5 pb-safe-lg bg-[#FFFDF9] border-t border-[#003F2D]/10 flex items-center gap-2 sm:gap-3">
             <QuantitySelector
+              className="shrink-0"
               value={quantity}
               onDecrement={() => setQuantity((q) => Math.max(1, q - 1))}
               onIncrement={() => setQuantity((q) => q + 1)}
@@ -238,11 +243,11 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               size="lg"
               onClick={handleConfirm}
               disabled={!item.available}
-              className="flex-1 tabular-nums"
+              className="flex-1 min-w-0 tabular-nums"
             >
-              <ShoppingCart className="w-4 h-4" />
-              <span>أضف إلى الطلب</span>
-              <span>·</span>
+              <ShoppingCart className="w-4 h-4 shrink-0" />
+              <span>أضف للطلب</span>
+              <span aria-hidden="true">·</span>
               <span>{lineTotal} ج</span>
             </PrimaryButton>
           </div>

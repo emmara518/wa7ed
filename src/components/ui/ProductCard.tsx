@@ -54,7 +54,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       >
         <ProductImage
           src={item.image}
-          alt={item.name}
+          alt=""
           visualType={item.visualType}
           className="w-full h-full min-h-[96px]"
         />
@@ -68,7 +68,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         >
           <div className="flex items-center gap-2 flex-wrap">
             {!hideSubCategory && (
-              <span className="text-[11px] font-bold text-[#FF5A00] truncate">
+              <span className="text-[11px] font-bold text-[#B84100] truncate">
                 {item.subCategory}
               </span>
             )}
@@ -97,7 +97,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <PriceDisplay variants={item.variants} size="sm" />
             {(hasMultipleVariants || item.allowAddons) && (
               <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#526A5F] mt-0.5">
-                <SlidersHorizontal className="w-2.5 h-2.5 text-[#FF5A00]" />
+                <SlidersHorizontal className="w-2.5 h-2.5 text-[#B84100]" />
                 <span>{hasMultipleVariants ? 'أحجام متعددة' : 'قابل للتخصيص'}</span>
               </span>
             )}

@@ -1,12 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, CupSoda, Search, ShoppingBag, X } from 'lucide-react';
-import { CATEGORIES, MENU_ITEMS } from '../data/menuData';
+import { useMenuData } from '../menu/MenuDataContext';
 import { gsap, MOTION_MEDIA_QUERY } from '../design/gsap';
 import { CategoryId, MenuItem } from '../types/menu';
+import { matchesArabicQuery } from '../utils/search';
 import {
   EmptyState,
   FeaturedProductCard,
   IconButton,
+  LogoAccent,
+  PaintStroke,
   ProductCard,
   ProductImage,
   SectionHeader,
@@ -32,10 +35,11 @@ export const ProductListingScreen: React.FC<ProductListingScreenProps> = ({
   const [activeFilter, setActiveFilter] = useState<string>('all');
   const [localSearch, setLocalSearch] = useState<string>('');
   const listRef = useRef<HTMLDivElement | null>(null);
+  const { categories, items: menuItems } = useMenuData();
 
   const category = useMemo(
-    () => CATEGORIES.find((c) => c.id === categoryId) || CATEGORIES[0],
-    [categoryId]
+    () => categories.find((c) => c.id === categoryId) || categories[0],
+    [categoryId, categories]
   );
 
   React.useEffect(() => {
@@ -44,21 +48,20 @@ export const ProductListingScreen: React.FC<ProductListingScreenProps> = ({
   }, [categoryId]);
 
   const items = useMemo(() => {
-    return MENU_ITEMS.filter((item) => {
+    return menuItems.filter((item) => {
       if (item.categoryId !== categoryId) return false;
       if (activeFilter !== 'all') {
         if (!item.tags || !item.tags.includes(activeFilter)) return false;
       }
       if (localSearch.trim()) {
-        const q = localSearch.trim();
-        return (
-          item.name.includes(q) ||
-          (item.description && item.description.includes(q))
+        return matchesArabicQuery(
+          [item.name, item.subCategory, item.description ?? '', item.menuNote ?? ''].join(' '),
+          localSearch
         );
       }
       return true;
     });
-  }, [categoryId, activeFilter, localSearch]);
+  }, [categoryId, activeFilter, localSearch, menuItems]);
 
   const spotlightItems = useMemo(() => {
     if (localSearch.trim() || items.length < 3) return [];
@@ -102,9 +105,9 @@ export const ProductListingScreen: React.FC<ProductListingScreenProps> = ({
           <>
             <img
               src={category.image}
-              alt={category.name}
+              alt=""
               referrerPolicy="no-referrer"
-              className="absolute inset-0 w-full h-full object-cover opacity-25"
+              className="absolute inset-0 w-full h-full object-cover opacity-30"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#003F2D] via-[#003F2D]/85 to-[#00281C]/85" />
           </>
@@ -122,21 +125,26 @@ export const ProductListingScreen: React.FC<ProductListingScreenProps> = ({
               <span>الأقسام</span>
             </IconButton>
 
-            <div
-              aria-hidden="true"
-              className="w-14 h-4 checker-tape rounded-sm opacity-95"
-            />
+            <LogoAccent className="h-7 w-auto" />
           </div>
 
           <div className="mt-4 flex items-center justify-between gap-4">
-            <div>
+            <div className="min-w-0">
               <p className="type-caption text-[#FF7A1A]">{category.subtitle}</p>
-              <h1 className="type-h1 text-white mt-0.5">{category.name}</h1>
+              <h1 className="relative inline-block -rotate-1 px-4 py-1 sm:px-5 sm:py-1.5 mt-1">
+                <PaintStroke
+                  fill="#D04200"
+                  className="absolute inset-0 w-full h-full drop-shadow-[0_6px_12px_rgba(0,0,0,0.35)]"
+                />
+                <span className="relative z-10 font-hero text-[#FFF4E5] text-[clamp(1.9rem,5.5vw,3rem)] leading-[1.05]">
+                  {category.name}
+                </span>
+              </h1>
             </div>
             {category.image && (
               <ProductImage
                 src={category.image}
-                alt={category.name}
+                alt=""
                 visualType={category.visualType}
                 zoomOnHover={false}
                 className="hidden sm:block w-24 h-20 editorial-petal shrink-0 ring-1 ring-[#FFF4E5]/20"
@@ -146,7 +154,7 @@ export const ProductListingScreen: React.FC<ProductListingScreenProps> = ({
 
           {/* Horizontal Category Switcher */}
           <div className="mt-4 flex items-center gap-2 overflow-x-auto snap-x no-scrollbar pb-1 -mx-4 px-4">
-            {CATEGORIES.map((c) => {
+            {categories.map((c) => {
               const isActive = c.id === categoryId;
               return (
                 <button
@@ -155,7 +163,7 @@ export const ProductListingScreen: React.FC<ProductListingScreenProps> = ({
                   onClick={() => onSelectCategory(c.id)}
                   className={`snap-start px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors min-h-[40px] cursor-pointer ${
                     isActive
-                      ? 'bg-[#FF5A00] text-white shadow-sm'
+                      ? 'bg-[#D04200] text-white shadow-sm'
                       : 'bg-[#00281C]/75 text-[#FFF4E5]/85 hover:text-white hover:bg-[#00281C]'
                   }`}
                 >
@@ -184,7 +192,7 @@ export const ProductListingScreen: React.FC<ProductListingScreenProps> = ({
                       className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors min-h-[40px] cursor-pointer ${
                         active
                           ? 'bg-[#003F2D] text-[#FFF4E5]'
-                          : 'bg-[#FFFDF9] text-[#0A261B] hover:bg-[#FF5A00]/10'
+                          : 'bg-[#FFFDF9] text-[#0A261B] hover:bg-[#D04200]/10'
                       }`}
                     >
                       {tab.label}
@@ -206,7 +214,9 @@ export const ProductListingScreen: React.FC<ProductListingScreenProps> = ({
                   value={localSearch}
                   onChange={(e) => setLocalSearch(e.target.value)}
                   placeholder={`ابحث في ${category.name}...`}
-                  className="w-full h-10 pr-9 pl-9 rounded-xl bg-[#FFFDF9] border border-[#003F2D]/12 text-xs sm:text-sm font-medium text-[#0A261B] placeholder:text-[#526A5F] focus:border-[#FF5A00] focus:outline-none"
+                  aria-label={`ابحث في ${category.name}`}
+                  enterKeyHint="search"
+                  className="w-full h-10 pr-9 pl-9 rounded-xl bg-[#FFFDF9] border border-[#003F2D]/12 text-base sm:text-sm font-medium text-[#0A261B] placeholder:text-[#526A5F] focus:border-[#D04200] focus:outline-none"
                 />
                 {localSearch && (
                   <button
